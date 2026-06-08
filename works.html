@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="AI执行导演作品集 - 视频作品展示">
+    <title>个人作品 - AI Studio</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* 作品筛选按钮 */
+        .filter-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 3rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 0.75rem 1.5rem;
+            border: 2px solid var(--primary-color);
+            background: transparent;
+            color: var(--primary-color);
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            font-weight: 500;
+            transition: var(--transition);
+        }
+
+        .filter-btn:hover,
+        .filter-btn.active {
+            background: var(--primary-color);
+            color: var(--white);
+        }
+
+        /* 作品卡片 */
+        .work-card {
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .work-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .work-card video {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            border-radius: var(--border-radius) var(--border-radius) 0 0;
+        }
+
+        .work-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 1.5rem;
+            background: linear-gradient(to top, rgba(0, 0, 0, 0.8), transparent);
+            color: var(--white);
+        }
+
+        .work-title {
+            font-size: 1.1rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .work-category {
+            font-size: 0.875rem;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .work-duration {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: rgba(0, 0, 0, 0.7);
+            color: var(--white);
+            padding: 0.25rem 0.75rem;
+            border-radius: 4px;
+            font-size: 0.875rem;
+        }
+
+        /* 作品详情弹窗 */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--white);
+            border-radius: var(--border-radius);
+            max-width: 900px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            width: 40px;
+            height: 40px;
+            background: var(--primary-color);
+            color: var(--white);
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.25rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+            z-index: 10;
+        }
+
+        .modal-close:hover {
+            transform: rotate(90deg);
+        }
+
+        .modal-video {
+            width: 100%;
+            border-radius: var(--border-radius) var(--border-radius) 0 0;
+        }
+
+        .modal-body {
+            padding: 2rem;
+        }
+
+        .modal-title {
+            font-size: 1.75rem;
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+        }
+
+        .modal-category {
+            color: var(--text-light);
+            margin-bottom: 1rem;
+        }
+
+        .modal-description {
+            color: var(--text-color);
+            line-height: 1.8;
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-tags {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .modal-tag {
+            padding: 0.5rem 1rem;
+            background: rgba(37, 99, 235, 0.1);
+            color: var(--primary-color);
+            border-radius: 20px;
+            font-size: 0.875rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="logo">
+                <i class="fas fa-film"></i> AI Studio
+            </a>
+            <ul class="nav-links">
+                <li><a href="index.html">首页</a></li>
+                <li><a href="works.html" class="active">个人作品</a></li>
+                <li><a href="resume.html">个人履历</a></li>
+                <li><a href="contact.html">联系方式</a></li>
+            </ul>
+            <div class="hamburger">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 页面头部 -->
+    <header class="page-header">
+        <div class="container">
+            <h1 class="page-title">个人作品</h1>
+            <p class="page-description"></p>
+        </div>
+    </header>
+
+    <!-- 作品展示 -->
+    <section class="section">
+        <div class="container">
+            <!-- 筛选按钮 -->
+            <div class="filter-buttons">
+                <button class="filter-btn active" data-filter="all">全部</button>
+                <button class="filter-btn" data-filter="ad">广告片</button>
+                <button class="filter-btn" data-filter="story">故事片</button>
+                <button class="filter-btn" data-filter="drama">短剧</button>
+                <button class="filter-btn" data-filter="foreign">国外短剧</button>
+            </div>
+
+            <!-- 作品网格 -->
+            <div class="works-grid">
+                <!-- 作品1: yu7gt广告 -->
+                <div class="glass-card work-card" data-category="ad" onclick="openModal('work1')">
+                    <video src="成片/yu7gt广告（33秒）.mp4" muted loop playsinline></video>
+                    <span class="work-duration">33秒</span>
+                    <div class="work-overlay">
+                        <h3 class="work-title">yu7gt广告</h3>
+                        <p class="work-category">广告片</p>
+                    </div>
+                </div>
+
+                <!-- 作品2: 国外吸血鬼 -->
+                <div class="glass-card work-card" data-category="foreign" onclick="openModal('work2')">
+                    <video src="成片/国外吸血鬼（50秒）.mp4" muted loop playsinline></video>
+                    <span class="work-duration">50秒</span>
+                    <div class="work-overlay">
+                        <h3 class="work-title">国外吸血鬼</h3>
+                        <p class="work-category">国外短剧</p>
+                    </div>
+                </div>
+
+                <!-- 作品3: 救灵兽 -->
+                <div class="glass-card work-card" data-category="drama" onclick="openModal('work3')">
+                    <video src="成片/救灵兽（50秒）.mp4" muted loop playsinline></video>
+                    <span class="work-duration">50秒</span>
+                    <div class="work-overlay">
+                        <h3 class="work-title">救灵兽</h3>
+                        <p class="work-category">短剧</p>
+                    </div>
+                </div>
+
+                <!-- 作品4: 郑和&陈祖义 -->
+                <div class="glass-card work-card" data-category="story" onclick="openModal('work4')">
+                    <video src="成片/郑和&陈祖义（66秒）.mp4" muted loop playsinline></video>
+                    <span class="work-duration">66秒</span>
+                    <div class="work-overlay">
+                        <h3 class="work-title">郑和&陈祖义</h3>
+                        <p class="work-category">故事片</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 作品详情弹窗 -->
+    <div class="modal" id="workModal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal()">
+                <i class="fas fa-times"></i>
+            </button>
+            <video class="modal-video" id="modalVideo" controls></video>
+            <div class="modal-body">
+                <h2 class="modal-title" id="modalTitle"></h2>
+                <p class="modal-category" id="modalCategory"></p>
+                <p class="modal-description" id="modalDescription"></p>
+                <div class="modal-tags" id="modalTags"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 页脚 -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="social-links">
+                <a href="#" class="social-link" aria-label="微信">
+                    <i class="fab fa-weixin"></i>
+                </a>
+                <a href="#" class="social-link" aria-label="微博">
+                    <i class="fab fa-weibo"></i>
+                </a>
+                <a href="#" class="social-link" aria-label="Dribbble">
+                    <i class="fab fa-dribbble"></i>
+                </a>
+                <a href="#" class="social-link" aria-label="Behance">
+                    <i class="fab fa-behance"></i>
+                </a>
+            </div>
+            <p class="footer-text">
+                &copy; 2024 Li Peng. All rights reserved.
+            </p>
+        </div>
+    </footer>
+
+    <script src="js/main.js"></script>
+    <script>
+        // 作品数据
+        const worksData = {
+            work1: {
+                title: 'yu7gt广告',
+                category: '广告片 / 33秒',
+                description: 'yu7gt品牌广告宣传片，通过AI技术生成的高质量视频内容，展示品牌特色与产品亮点。',
+                tags: ['广告片', 'AI视频', '品牌宣传'],
+                video: '成片/yu7gt广告（33秒）.mp4'
+            },
+            work2: {
+                title: '国外吸血鬼',
+                category: '国外短剧 / 50秒',
+                description: '国外风格吸血鬼主题短剧片段，融合西方影视风格与AI创作技术，呈现独特的视觉体验。',
+                tags: ['国外短剧', '吸血鬼', 'AI视频'],
+                video: '成片/国外吸血鬼（50秒）.mp4'
+            },
+            work3: {
+                title: '救灵兽',
+                category: '短剧 / 50秒',
+                description: '奇幻题材短剧片段，讲述救灵兽的故事，运用AI分镜生成与视频创作技术完成。',
+                tags: ['短剧', '奇幻', 'AI视频'],
+                video: '成片/救灵兽（50秒）.mp4'
+            },
+            work4: {
+                title: '郑和&陈祖义',
+                category: '故事片 / 66秒',
+                description: '历史题材故事片片段，讲述郑和与陈祖义的故事，通过AI技术重现历史场景。',
+                tags: ['故事片', '历史', 'AI视频'],
+                video: '成片/郑和&陈祖义（66秒）.mp4'
+            }
+        };
+
+        // 视频卡片悬停播放
+        document.querySelectorAll('.work-card video').forEach(video => {
+            const card = video.closest('.work-card');
+            card.addEventListener('mouseenter', () => {
+                video.play();
+            });
+            card.addEventListener('mouseleave', () => {
+                video.pause();
+                video.currentTime = 0;
+            });
+        });
+
+        // 打开弹窗
+        function openModal(workId) {
+            const work = worksData[workId];
+            if (!work) return;
+
+            document.getElementById('modalVideo').src = work.video;
+            document.getElementById('modalTitle').textContent = work.title;
+            document.getElementById('modalCategory').textContent = work.category;
+            document.getElementById('modalDescription').textContent = work.description;
+
+            const tagsContainer = document.getElementById('modalTags');
+            tagsContainer.innerHTML = work.tags.map(tag => `<span class="modal-tag">${tag}</span>`).join('');
+
+            document.getElementById('workModal').classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        // 关闭弹窗
+        function closeModal() {
+            const video = document.getElementById('modalVideo');
+            video.pause();
+            video.currentTime = 0;
+            document.getElementById('workModal').classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        // 点击弹窗外部关闭
+        document.getElementById('workModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeModal();
+            }
+        });
+
+        // ESC键关闭弹窗
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeModal();
+            }
+        });
+
+        // 作品筛选功能
+        const filterBtns = document.querySelectorAll('.filter-btn');
+        const workCards = document.querySelectorAll('.work-card');
+
+        filterBtns.forEach(btn => {
+            btn.addEventListener('click', function() {
+                // 更新按钮状态
+                filterBtns.forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+
+                const filter = this.dataset.filter;
+
+                // 筛选作品
+                workCards.forEach(card => {
+                    if (filter === 'all' || card.dataset.category === filter) {
+                        card.style.display = 'block';
+                        card.style.animation = 'fadeInUp 0.5s ease forwards';
+                    } else {
+                        card.style.display = 'none';
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>

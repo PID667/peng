@@ -1,0 +1,2 @@
+$wc = New-Object System.Net.WebClient
+$wc.DownloadFile('https://neeko-copilot.bytedance.net/api/text_to_image?prompt=young%20asian%20man%20with%20glasses%20white%20shirt%20blue%20background%20professional%20ID%20photo&image_size=square', 'd:\桌面\个人网站\image\profile.jpg')
